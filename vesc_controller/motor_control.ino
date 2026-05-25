@@ -13,79 +13,102 @@ void updateMotorControl() {
 
   lastMotorSend = millis();
 
-  float current = throttleToCurrent();
+  //
+  // THROTTLE CURRENT REQUEST
+  //
 
-  // safety
-  if (current < 0)
-    current = 0;
+  float requestedCurrent =
+      throttleToCurrent();
+
+  if (requestedCurrent < 0)
+    requestedCurrent = 0;
 
   //
-  // SOFT SPEED LIMITER
+  // NO THROTTLE
   //
-  // instead of cutting power abruptly,
-  // progressively reduce current near max speed
+  // absolutely no motor drive
+  //
+
+  if (requestedCurrent <= 0.05f) {
+
+    currentOutput = 0;
+
+    vesc.setCurrent(0);
+
+    return;
+  }
+
+  //
+  // SPEED
   //
 
   float speed =
       calculateSpeedKmh(vesc.data.rpm);
 
-  // begin limiting 15% before max speed
-  float limiterStart =
-      maxSpeedKmh * 0.85f;
-
-  // already above limit
-  if (speed >= maxSpeedKmh) {
-
-    current = 0;
-  }
-
-  // inside limiter zone
-  else if (speed > limiterStart) {
-
-    float range =
-        maxSpeedKmh - limiterStart;
-
-    float remaining =
-        maxSpeedKmh - speed;
-
-    float factor =
-        remaining / range;
-
-    factor =
-        constrain(factor, 0.0f, 1.0f);
-
-    // smooth curve
-    factor =
-        factor * factor;
-
-    current *= factor;
-  }
-
   //
   // POWER LIMIT
-  //
-  // Power(W) = Voltage * Current
   //
 
   float batteryVoltage =
       vesc.data.inpVoltage;
 
-  float estimatedPower =
-      batteryVoltage * current;
+  float powerLimitedCurrent =
+      maxPowerWatts / batteryVoltage;
 
-  if (estimatedPower > maxPowerWatts) {
+  float current =
+      constrain(
+          requestedCurrent,
+          0.0f,
+          min(MAX_CURRENT, powerLimitedCurrent));
+
+  //
+  // SOFT SPEED LIMITER
+  //
+
+  float limiterStart =
+      maxSpeedKmh - 5.0f;
+
+  if (speed > limiterStart) {
+
+    float range =
+        maxSpeedKmh - limiterStart;
+
+    float position =
+        speed - limiterStart;
+
+    float factor =
+        1.0f - (position / range);
+
+    factor =
+        constrain(factor, 0.15f, 1.0f);
+
+    //
+    // smooth taper
+    //
+
+    factor =
+        factor * factor;
 
     current =
-        maxPowerWatts /
-        batteryVoltage;
+        current * factor;
+
+    //
+    // keep tiny torque ONLY
+    // if throttle is still active
+    //
+
+    if (current < 1.0f)
+      current = 1.0f;
   }
 
   //
-  // CURRENT LIMIT
+  // ABSOLUTE SAFETY LIMIT
   //
 
-  current =
-      constrain(current, 0.0f, MAX_CURRENT);
+  if (speed > maxSpeedKmh + 1.0f) {
+
+    current = 0.5f;
+  }
 
   currentOutput = current;
 

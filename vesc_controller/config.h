@@ -22,6 +22,9 @@ extern float gearRatio;
 extern float MAX_CURRENT;
 extern float throttleExpo;
 
+extern float maxSpeedKmh;
+extern float maxPowerWatts;
+
 extern float PROFILE_MAX_SPEED;
 extern String activeProfile;
 

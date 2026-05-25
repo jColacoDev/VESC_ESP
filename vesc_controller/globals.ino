@@ -11,6 +11,9 @@ float gearRatio = 1.0f;
 float MAX_CURRENT = 30.0f;
 float throttleExpo = 1.5f;
 
+float maxSpeedKmh = 25.0f;
+float maxPowerWatts = 200.0f;
+
 float PROFILE_MAX_SPEED = 25.0f;
 String activeProfile = "legal";
 

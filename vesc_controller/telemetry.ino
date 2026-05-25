@@ -104,6 +104,11 @@ void updateTelemetry() {
 
   Serial.print(" km/h");
 
+  Serial.print(" | RPM: ");
+  Serial.print(vesc.data.rpm);
+
+  Serial.print(" rpm");
+
   Serial.print(" | Voltage: ");
   Serial.print(vesc.data.inpVoltage);
 
