@@ -50,7 +50,7 @@ float throttleToCurrent() {
 
   currentOutput =
       normalized *
-      MAX_CURRENT;
+      maxCurrent;
 
   return currentOutput;
 }

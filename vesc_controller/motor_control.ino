@@ -14,7 +14,7 @@ void updateMotorControl() {
   lastMotorSend = millis();
 
   //
-  // THROTTLE CURRENT REQUEST
+  // THROTTLE
   //
 
   float requestedCurrent =
@@ -25,8 +25,6 @@ void updateMotorControl() {
 
   //
   // NO THROTTLE
-  //
-  // absolutely no motor drive
   //
 
   if (requestedCurrent <= 0.05f) {
@@ -42,7 +40,7 @@ void updateMotorControl() {
   // SPEED
   //
 
-  float speed =
+  float speedKmh =
       calculateSpeedKmh(vesc.data.rpm);
 
   //
@@ -52,63 +50,77 @@ void updateMotorControl() {
   float batteryVoltage =
       vesc.data.inpVoltage;
 
+  if (batteryVoltage < 1.0f)
+    batteryVoltage = 1.0f;
+
   float powerLimitedCurrent =
       maxPowerWatts / batteryVoltage;
+
+  //
+  // APPLY CURRENT LIMITS
+  //
 
   float current =
       constrain(
           requestedCurrent,
           0.0f,
-          min(MAX_CURRENT, powerLimitedCurrent));
+          min(maxCurrent, powerLimitedCurrent));
 
   //
-  // SOFT SPEED LIMITER
+  // PROFESSIONAL SOFT SPEED LIMITER
+  //
+  // Smooth progressive current reduction.
+  // No oscillation.
+  // No hard cutoff.
+  // No RPM mode switching.
   //
 
   float limiterStart =
-      maxSpeedKmh - 5.0f;
+      maxSpeedKmh * 0.80f;
 
-  if (speed > limiterStart) {
+  if (speedKmh > limiterStart) {
 
-    float range =
-        maxSpeedKmh - limiterStart;
+    //
+    // 0.0 → 1.0 within limiter range
+    //
 
-    float position =
-        speed - limiterStart;
+    float t =
+        (speedKmh - limiterStart) /
+        (maxSpeedKmh - limiterStart);
+
+    t =
+        constrain(t, 0.0f, 1.0f);
+
+    //
+    // smooth exponential taper
+    //
 
     float factor =
-        1.0f - (position / range);
-
-    factor =
-        constrain(factor, 0.15f, 1.0f);
+        1.0f - (t * t * t);
 
     //
-    // smooth taper
+    // maintain enough torque
+    // to prevent surging
     //
 
     factor =
-        factor * factor;
+        constrain(factor, 0.25f, 1.0f);
 
-    current =
-        current * factor;
-
-    //
-    // keep tiny torque ONLY
-    // if throttle is still active
-    //
-
-    if (current < 1.0f)
-      current = 1.0f;
+    current *= factor;
   }
 
   //
-  // ABSOLUTE SAFETY LIMIT
+  // HARD SAFETY LIMIT
   //
 
-  if (speed > maxSpeedKmh + 1.0f) {
+  if (speedKmh > maxSpeedKmh + 2.0f) {
 
-    current = 0.5f;
+    current *= 0.15f;
   }
+
+  //
+  // FINAL OUTPUT
+  //
 
   currentOutput = current;
 

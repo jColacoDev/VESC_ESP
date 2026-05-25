@@ -8,6 +8,7 @@
 //
 // PINS
 //
+
 #define THROTTLE_PIN 0
 #define UART_RX_PIN 20
 #define UART_TX_PIN 21
@@ -15,22 +16,23 @@
 //
 // CONFIG
 //
+
 extern float wheelDiameter;
 extern int motorPolePairs;
 extern float gearRatio;
 
-extern float MAX_CURRENT;
+extern float maxCurrent;
 extern float throttleExpo;
 
 extern float maxSpeedKmh;
 extern float maxPowerWatts;
 
-extern float PROFILE_MAX_SPEED;
 extern String activeProfile;
 
 //
 // GLOBAL OBJECTS
 //
+
 extern HardwareSerial UART;
 extern VescUart vesc;
 extern Preferences prefs;
@@ -38,6 +40,7 @@ extern Preferences prefs;
 //
 // GLOBAL VARIABLES
 //
+
 extern float filteredADC;
 extern float currentOutput;
 
@@ -61,6 +64,7 @@ extern String cmd;
 //
 // FUNCTIONS
 //
+
 float calculateSpeedKmh(float rpm);
 float calculateOdometerKm();
 

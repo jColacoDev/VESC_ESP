@@ -5,28 +5,38 @@ void setProfile(String profile) {
   profile.toLowerCase();
 
   //
-  // YOUR PROFILE
+  // LEGAL
   //
-  if (profile == "me") {
 
-    MAX_CURRENT = 45.0f;
-    PROFILE_MAX_SPEED = 50.0f;
-    throttleExpo = 1.2f;
+  if (profile == "legal") {
 
-    activeProfile = "me";
+    maxCurrent = 6.0f;
 
-    Serial.println("PROFILE: ME");
+    maxSpeedKmh = 25.0f;
+
+    maxPowerWatts = 250.0f;
+
+    throttleExpo = 1.8f;
+
+    activeProfile = "legal";
+
+    Serial.println("PROFILE: LEGAL");
 
     return;
   }
 
   //
-  // FRIEND PROFILE
+  // FRIEND
   //
+
   if (profile == "friend") {
 
-    MAX_CURRENT = 18.0f;
-    PROFILE_MAX_SPEED = 20.0f;
+    maxCurrent = 12.0f;
+
+    maxSpeedKmh = 20.0f;
+
+    maxPowerWatts = 400.0f;
+
     throttleExpo = 2.0f;
 
     activeProfile = "friend";
@@ -37,29 +47,18 @@ void setProfile(String profile) {
   }
 
   //
-  // ROAD LEGAL
+  // SLOW
   //
-  if (profile == "legal") {
 
-    MAX_CURRENT = 15.0f;
-    PROFILE_MAX_SPEED = 25.0f;
-    throttleExpo = 2.2f;
-
-    activeProfile = "legal";
-
-    Serial.println("PROFILE: LEGAL");
-
-    return;
-  }
-
-  //
-  // VERY SAFE
-  //
   if (profile == "slow") {
 
-    MAX_CURRENT = 8.0f;
-    PROFILE_MAX_SPEED = 12.0f;
-    throttleExpo = 2.8f;
+    maxCurrent = 4.0f;
+
+    maxSpeedKmh = 15.0f;
+
+    maxPowerWatts = 150.0f;
+
+    throttleExpo = 2.5f;
 
     activeProfile = "slow";
 
@@ -71,10 +70,15 @@ void setProfile(String profile) {
   //
   // OFFROAD
   //
+
   if (profile == "offroad") {
 
-    MAX_CURRENT = 55.0f;
-    PROFILE_MAX_SPEED = 35.0f;
+    maxCurrent = 55.0f;
+
+    maxSpeedKmh = 35.0f;
+
+    maxPowerWatts = 3000.0f;
+
     throttleExpo = 1.0f;
 
     activeProfile = "offroad";
@@ -85,17 +89,22 @@ void setProfile(String profile) {
   }
 
   //
-  // ECO
+  // ME
   //
-  if (profile == "eco") {
 
-    MAX_CURRENT = 12.0f;
-    PROFILE_MAX_SPEED = 18.0f;
-    throttleExpo = 2.5f;
+  if (profile == "me") {
 
-    activeProfile = "eco";
+    maxCurrent = 80.0f;
 
-    Serial.println("PROFILE: ECO");
+    maxSpeedKmh = 50.0f;
+
+    maxPowerWatts = 6000.0f;
+
+    throttleExpo = 0.9f;
+
+    activeProfile = "me";
+
+    Serial.println("PROFILE: ME");
 
     return;
   }

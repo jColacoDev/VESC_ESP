@@ -40,11 +40,11 @@ void processCommand(String cmd) {
     String value =
         cmd.substring(8);
 
-    MAX_CURRENT =
+    maxCurrent =
         value.toFloat();
 
     Serial.print("MAX CURRENT SET TO: ");
-    Serial.println(MAX_CURRENT);
+    Serial.println(maxCurrent);
 
     return;
   }
@@ -57,11 +57,11 @@ void processCommand(String cmd) {
     String value =
         cmd.substring(6);
 
-    PROFILE_MAX_SPEED =
+    maxSpeedKmh =
         value.toFloat();
 
     Serial.print("MAX SPEED SET TO: ");
-    Serial.println(PROFILE_MAX_SPEED);
+    Serial.println(maxSpeedKmh);
 
     return;
   }

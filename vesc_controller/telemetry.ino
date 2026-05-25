@@ -72,10 +72,10 @@ void printVescStatus() {
   Serial.println(activeProfile);
 
   Serial.print("Profile Max Speed: ");
-  Serial.println(PROFILE_MAX_SPEED);
+  Serial.println(maxSpeedKmh);
 
   Serial.print("Profile Max Current: ");
-  Serial.println(MAX_CURRENT);
+  Serial.println(maxCurrent);
 
   Serial.println("==========");
 }
